@@ -102,3 +102,9 @@ The fitted kNN model and training embeddings are on [Hugging Face](https://huggi
 pip install -r requirements.txt
 jupyter notebook ViT_MvTec.ipynb
 ```
+
+## Limitations
+
+- Trained and evaluated on one MVTec AD category (metal nut); other categories need their own good-sample embeddings.
+- The decision threshold (mean + std of the scores) is set from the data, not tuned per defect type.
+- The method scores whole images: it says *whether* a part is defective, not *where* the defect is.
