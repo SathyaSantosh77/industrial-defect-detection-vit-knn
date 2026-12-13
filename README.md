@@ -13,6 +13,22 @@ Visual results highlight Top-K most normal and most anomalous samples for interp
 
 ---
 
+## 🔁 Pipeline
+
+```mermaid
+flowchart LR
+    A[Metal nut image] --> B[Resize 224x224]
+    B --> C[RGB + Canny edge map<br/>4 channels]
+    C --> D[ViT encoder<br/>google/vit-base-patch16-224]
+    D --> E[CLS embedding]
+    E --> F[kNN distance to<br/>good training embeddings]
+    F --> G{Score above<br/>mean + std?}
+    G -- yes --> H[Defective]
+    G -- no --> I[Good]
+```
+
+---
+
 ## 📂 Dataset
 - **Source**: MVTec Anomaly Detection dataset (metal nut subset).  
 - **Structure**:  
