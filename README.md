@@ -8,7 +8,7 @@ This project uses Vision Transformer (ViT, google/vit-base-patch16-224) to extra
 Fine-tuned it for anomaly detection with a 4-channel input (RGB + edges).
 Embeddings are scored via k-Nearest Neighbors (kNN), where outliers yield higher anomaly scores.
 Preprocessing includes 224×224 resizing, Canny edge maps, and normalization.
-Evaluation uses anomaly score distribution, thresholding (mean+std), and accuracy metrics.
+Evaluation uses anomaly score distribution, thresholding (mean + 2·std), and accuracy metrics.
 Visual results highlight Top-K most normal and most anomalous samples for interpretability.
 
 ---
@@ -22,7 +22,7 @@ flowchart LR
     C --> D[ViT encoder<br/>google/vit-base-patch16-224]
     D --> E[CLS embedding]
     E --> F[kNN distance to<br/>good training embeddings]
-    F --> G{Score above<br/>mean + std?}
+    F --> G{Score above<br/>mean + 2·std?}
     G -- yes --> H[Defective]
     G -- no --> I[Good]
 ```
@@ -106,5 +106,5 @@ jupyter notebook ViT_MvTec.ipynb
 ## Limitations
 
 - Trained and evaluated on one MVTec AD category (metal nut); other categories need their own good-sample embeddings.
-- The decision threshold (mean + std of the scores) is set from the data, not tuned per defect type.
+- The decision threshold (mean + 2·std of the scores) is set from the data, not tuned per defect type.
 - The method scores whole images: it says *whether* a part is defective, not *where* the defect is.
