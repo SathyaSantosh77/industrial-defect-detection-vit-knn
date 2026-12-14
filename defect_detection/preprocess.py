@@ -12,7 +12,7 @@ def resize(img: Image.Image, size: int = SIZE) -> Image.Image:
 
 def to_four_channels(img: Image.Image) -> np.ndarray:
     """(H, W, 4) float32: RGB standardised by the image's own mean/std, then the Canny edge map in [0, 1]."""
-    import cv2   # imported here so the rest of the package works without OpenCV
+    import cv2  # imported here so the rest of the package works without OpenCV
 
     raw = np.array(img).astype("uint8")
     edges = cv2.Canny(raw, CANNY_LOW, CANNY_HIGH)[..., None].astype("float32") / 255.0
