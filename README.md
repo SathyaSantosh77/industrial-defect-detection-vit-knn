@@ -96,6 +96,12 @@ score = dists.mean(axis=1)
 
 The fitted kNN model and training embeddings are on [Hugging Face](https://huggingface.co/Sathya77/ViT_MvTec).
 
+## Score your own images
+
+```bash
+python score_images.py path/to/images/
+```
+
 ## Setup
 
 ```bash
