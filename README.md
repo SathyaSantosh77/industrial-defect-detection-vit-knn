@@ -5,7 +5,7 @@
 This model detects **defects in metal nuts** using **Vision Transformer (ViT) embeddings + kNN anomaly scoring**.  
 It separates *good* parts from *defective* ones by analyzing the **distribution of anomaly scores**.
 This project uses Vision Transformer (ViT, google/vit-base-patch16-224) to extract robust image embeddings.
-Fine-tuned it for anomaly detection with a 4-channel input (RGB + edges).
+Adapted it to a 4-channel input (RGB + edges): the patch-embedding convolution gets a 4th input channel whose weights start as the mean of the RGB filters. The ViT is used as a frozen feature extractor; no gradient training is needed for the kNN scoring.
 Embeddings are scored via k-Nearest Neighbors (kNN), where outliers yield higher anomaly scores.
 Preprocessing includes 224×224 resizing, Canny edge maps, and normalization.
 Evaluation uses anomaly score distribution, thresholding (mean + 2·std), and accuracy metrics.
@@ -92,7 +92,7 @@ score = dists.mean(axis=1)
 
 | File | What it is |
 |---|---|
-| `ViT_MvTec.ipynb` | Data preparation (RGB + Canny edges, 4 channels), ViT fine-tuning, embedding extraction, kNN scoring, thresholding and visualisation |
+| `ViT_MvTec.ipynb` | Data preparation (RGB + Canny edges, 4 channels), 4-channel ViT adaptation, embedding extraction, kNN scoring, thresholding and visualisation |
 
 The fitted kNN model and training embeddings are on [Hugging Face](https://huggingface.co/Sathya77/ViT_MvTec).
 
