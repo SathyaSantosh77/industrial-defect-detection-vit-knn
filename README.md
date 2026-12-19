@@ -8,7 +8,7 @@ This project uses Vision Transformer (ViT, google/vit-base-patch16-224) to extra
 Adapted it to a 4-channel input (RGB + edges): the patch-embedding convolution gets a 4th input channel whose weights start as the mean of the RGB filters. The ViT is used as a frozen feature extractor; no gradient training is needed for the kNN scoring.
 Embeddings are scored via k-Nearest Neighbors (kNN), where outliers yield higher anomaly scores.
 Preprocessing includes 224×224 resizing, Canny edge maps, and normalization.
-Evaluation uses anomaly score distribution, thresholding (mean + 2·std), and accuracy metrics.
+Evaluation uses AUROC per defect type, and accuracy, precision and recall at a threshold taken from the good parts.
 Visual results highlight Top-K most normal and most anomalous samples for interpretability.
 
 ---
@@ -22,7 +22,7 @@ flowchart LR
     C --> D[ViT encoder<br/>google/vit-base-patch16-224]
     D --> E[CLS embedding]
     E --> F[kNN distance to<br/>good training embeddings]
-    F --> G{Score above<br/>mean + 2·std?}
+    F --> G{Score above the limit<br/>from the good parts?}
     G -- yes --> H[Defective]
     G -- no --> I[Good]
 ```
@@ -46,7 +46,28 @@ flowchart LR
 
 ---
 
-## 📊 Example Results
+## 📊 Measured results
+
+`python evaluate.py path/to/metal_nut` on the MVTec AD metal nut test set (22 good and 93 defective images), with the
+220 good training images as the reference:
+
+| Defect type | AUROC |
+|---|---|
+| flip | 1.000 |
+| scratch | 0.929 |
+| color | 0.857 |
+| bent | 0.758 |
+| **all defects** | **0.884** |
+
+| Threshold | Accuracy | Precision | Recall |
+|---|---|---|---|
+| mean + 1·std of the good training parts (default) | 78.3% | 93.6% | 78.5% |
+| mean + 2·std of the test scores (the notebook) | 23.5% | 100% | 5.4% |
+
+The notebook's threshold finds only 5 of the 93 defects: most test images are defective, so they raise the mean and
+the spread that the limit is computed from. The default threshold uses the good parts only.
+
+## 📊 Example Results (from the notebook)
 
 ### Good Samples (Low Scores ~8–9)
 
@@ -85,6 +106,9 @@ defective = scores > training_threshold(knn)
 
 | File | What it is |
 |---|---|
+| `score_images.py` | Score your own images against a folder of good ones |
+| `evaluate.py` | Measure AUROC, precision and recall on an MVTec AD category |
+| `defect_detection/` | Preprocessing, the 4-channel ViT, scoring and metrics |
 | `ViT_MvTec.ipynb` | Data preparation (RGB + Canny edges, 4 channels), 4-channel ViT adaptation, embedding extraction, kNN scoring, thresholding and visualisation |
 
 The fitted kNN model and training embeddings are on [Hugging Face](https://huggingface.co/Sathya77/ViT_MvTec).
@@ -111,5 +135,6 @@ jupyter notebook ViT_MvTec.ipynb
 ## Limitations
 
 - Trained and evaluated on one MVTec AD category (metal nut); other categories need their own good-sample embeddings.
-- The decision threshold (mean + 2·std of the scores) is set from the data, not tuned per defect type.
+- The decision threshold comes from the good training parts; it is not tuned per defect type. Bent parts are the
+  hardest to find (AUROC 0.758).
 - The method scores whole images: it says *whether* a part is defective, not *where* the defect is.
