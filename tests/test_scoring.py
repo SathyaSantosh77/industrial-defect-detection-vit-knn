@@ -21,3 +21,14 @@ def test_threshold_is_mean_plus_two_std():
     scores = np.array([1.0, 2.0, 3.0])
     assert threshold(scores) == pytest.approx(2.0 + 2 * scores.std())
     assert predict(scores, 2.5).tolist() == [0, 0, 1]
+
+
+def test_training_threshold_flags_a_batch_where_most_parts_are_defective():
+    """mean + 2·std of the batch itself misses these: the defects pull the limit up."""
+    from defect_detection.scoring import anomaly_scores, fit_knn, training_threshold
+
+    rng = np.random.default_rng(0)
+    knn = fit_knn(rng.normal(0, 1, size=(200, 8)))
+    scores = anomaly_scores(knn, rng.normal(6, 1, size=(20, 8)))
+    assert predict(scores, training_threshold(knn)).all()
+    assert predict(scores, threshold(scores)).sum() <= 1
