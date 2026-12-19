@@ -71,21 +71,14 @@ flowchart LR
 
 ## 🚀 Usage
 ```python
-from transformers import ViTModel
-import joblib, numpy as np, torch
+from defect_detection.images import embed_images, list_images
+from defect_detection.model import load_feature_extractor
+from defect_detection.scoring import anomaly_scores, fit_knn, training_threshold
 
-# Load model + embeddings
-model = ViTModel.from_pretrained("Sathya77/ViT_MvTec")
-from huggingface_hub import hf_hub_download
-knn = joblib.load(hf_hub_download("Sathya77/ViT_MvTec", "knn.pkl"))
-train_embeddings = np.load(hf_hub_download("Sathya77/ViT_MvTec", "train_embeddings.npy"))
-
-# Inference
-with torch.no_grad():
-    outputs = model(pixel_values=batch)
-    emb = outputs.last_hidden_state[:, 0, :]
-dists, _ = knn.kneighbors(emb)
-score = dists.mean(axis=1)
+model = load_feature_extractor()                          # the 4-channel ViT
+knn = fit_knn(embed_images(model, list_images("metal_nut/train")))
+scores = anomaly_scores(knn, embed_images(model, list_images("metal_nut/test")))
+defective = scores > training_threshold(knn)
 ```
 
 ## Repository
@@ -99,8 +92,14 @@ The fitted kNN model and training embeddings are on [Hugging Face](https://huggi
 ## Score your own images
 
 ```bash
-python score_images.py path/to/images/
+python score_images.py path/to/images/ --good path/to/metal_nut/train/
 ```
+
+`--good` is a folder of defect-free images of the same part. They become the reference the new images are compared
+with, and the threshold is taken from them too (mean + 1·std of each good image's distance to the other good images).
+
+> The `knn.pkl` on Hugging Face cannot be used with this model. The notebook did not copy the first layer's bias when
+> it added the 4th channel, so those embeddings used a random bias. `defect_detection/model.py` keeps the bias.
 
 ## Setup
 
