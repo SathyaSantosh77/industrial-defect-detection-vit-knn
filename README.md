@@ -122,8 +122,9 @@ python score_images.py path/to/images/ --good path/to/metal_nut/train/
 `--good` is a folder of defect-free images of the same part. They become the reference the new images are compared
 with, and the threshold is taken from them too (mean + 1·std of each good image's distance to the other good images).
 
-> The `knn.pkl` on Hugging Face cannot be used with this model. The notebook did not copy the first layer's bias when
-> it added the 4th channel, so those embeddings used a random bias. `defect_detection/model.py` keeps the bias.
+> The notebook did not copy the first layer's bias when it added the 4th channel, so its embeddings used a random bias.
+> `defect_detection/model.py` keeps the bias. The `knn.pkl` and `train_embeddings.npy` on Hugging Face were rebuilt
+> with it on 2026-12-19; copies downloaded before that do not match this model.
 
 ## Setup
 

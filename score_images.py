@@ -6,8 +6,8 @@ Usage:
 The good images are embedded with the 4-channel ViT (google/vit-base-patch16-224 is downloaded on first use) and each
 new image is scored by its distance to them. Without --threshold, the limit comes from the good images themselves.
 
-The kNN file on the Hugging Face Hub (knn.pkl) is not used: the notebook that made it did not copy the bias of the
-first layer when adding the 4th channel, so its embeddings used a random bias and do not match this model's.
+The kNN file on the Hugging Face Hub (knn.pkl) is not used, so this works for any part. That file holds the 220 good
+metal nut images, embedded with this same model.
 """
 import argparse
 
