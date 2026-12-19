@@ -22,3 +22,10 @@ def test_fourth_channel_is_the_mean_of_rgb_and_rgb_is_kept():
 def test_four_channel_input_gives_one_cls_vector_per_image():
     model = patch_to_four_channels(tiny_vit()).eval()
     assert cls_embedding(model, torch.rand(3, 4, 32, 32)).shape == (3, 32)
+
+
+def test_the_bias_of_the_first_layer_is_kept():
+    """Without this the layer keeps a random bias and the embeddings change on every run."""
+    model = tiny_vit()
+    bias = model.embeddings.patch_embeddings.projection.bias.clone()
+    assert torch.equal(patch_to_four_channels(model).embeddings.patch_embeddings.projection.bias, bias)
